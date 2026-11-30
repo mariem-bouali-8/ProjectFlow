@@ -4,6 +4,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpSession;
+import projectflow.model.Role;
 import projectflow.model.Utilisateur;
 import projectflow.repository.UtilisateurRepository;
 import projectflow.web.Acces;
@@ -34,6 +35,34 @@ public class AuthController {
         session.setAttribute(Acces.CLE_SESSION, u);
         return u;
     }
+
+    /**
+     * Inscription d'un nouveau compte. Le compte créé est toujours un MEMBRE :
+     * un chef de projet a tous les droits, il ne peut donc pas s'inscrire librement.
+     */
+    @PostMapping("/inscription")
+    public Utilisateur inscription(@RequestBody NouveauCompte c, HttpSession session) {
+        String nom = c.nom() == null ? "" : c.nom().trim();
+        String prenom = c.prenom() == null ? "" : c.prenom().trim();
+        String email = c.email() == null ? "" : c.email().trim().toLowerCase();
+        String mdp = c.motDePasse() == null ? "" : c.motDePasse();
+
+        if (nom.isEmpty() || prenom.isEmpty()) throw new IllegalArgumentException("Le nom et le prénom sont obligatoires.");
+        if (nom.length() > 50 || prenom.length() > 50) throw new IllegalArgumentException("Le nom et le prénom font 50 caractères au maximum.");
+        if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$") || email.length() > 100) {
+            throw new IllegalArgumentException("Adresse e-mail invalide.");
+        }
+        if (mdp.length() < 6) throw new IllegalArgumentException("Le mot de passe doit contenir au moins 6 caractères.");
+        if (utilisateurs.emailExiste(email)) throw new IllegalArgumentException("Cette adresse e-mail est déjà utilisée.");
+
+        utilisateurs.creer(nom, prenom, email, mdp, Role.MEMBRE);
+        Utilisateur u = utilisateurs.authentifier(email, mdp)
+                .orElseThrow(() -> new IllegalStateException("Compte créé mais connexion impossible."));
+        session.setAttribute(Acces.CLE_SESSION, u);
+        return u;
+    }
+
+    public record NouveauCompte(String nom, String prenom, String email, String motDePasse) { }
 
     /** Qui est connecté ? (utilisé par chaque page au chargement) */
     @GetMapping("/moi")

@@ -35,6 +35,17 @@ public class UtilisateurRepository {
         return l.stream().findFirst();
     }
 
+    public boolean emailExiste(String email) {
+        Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM utilisateur WHERE email = ?", Integer.class, email);
+        return n != null && n > 0;
+    }
+
+    /** Inscription : le mot de passe est enregistré sous forme d'empreinte SHA-256 (jamais en clair). */
+    public void creer(String nom, String prenom, String email, String motDePasse, Role role) {
+        jdbc.update("INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, role) VALUES (?, ?, ?, SHA2(?, 256), ?)",
+                nom, prenom, email, motDePasse, role.name());
+    }
+
     public List<Utilisateur> trouverParRole(Role role) {
         return jdbc.query("SELECT " + COLONNES + " FROM utilisateur u WHERE u.role = ? ORDER BY u.prenom, u.nom",
                 UtilisateurRepository::lire, role.name());
