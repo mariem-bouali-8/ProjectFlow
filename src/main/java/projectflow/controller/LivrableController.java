@@ -81,9 +81,14 @@ public class LivrableController {
         if (!roleService.peutSoumettreLivrable(u.role())) {
             throw new Erreurs.AccesRefuse("Votre profil ne permet pas de déposer un livrable.");
         }
-        Jalon j = jalons.trouver(idJalon).orElseThrow(() -> new Erreurs.Introuvable("Jalon introuvable."));
-        boolean aUneTache = taches.trouverParMembre(u.idUtilisateur()).stream().anyMatch(t -> t.idJalon() == idJalon);
-        if (!aUneTache) throw new Erreurs.AccesRefuse("Vous n'avez aucune tâche dans ce jalon.");
+        Jalon j;
+        if (u.estChef()) {
+            j = acces.jalonDuChef(u, idJalon); // le chef dépose dans les jalons de ses projets
+        } else {
+            j = jalons.trouver(idJalon).orElseThrow(() -> new Erreurs.Introuvable("Jalon introuvable."));
+            boolean aUneTache = taches.trouverParMembre(u.idUtilisateur()).stream().anyMatch(t -> t.idJalon() == idJalon);
+            if (!aUneTache) throw new Erreurs.AccesRefuse("Vous n'avez aucune tâche dans ce jalon.");
+        }
         if (fichier == null || fichier.isEmpty()) throw new IllegalArgumentException("Choisissez un fichier.");
 
         String original = nettoyer(fichier.getOriginalFilename());

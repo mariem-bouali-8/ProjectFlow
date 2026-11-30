@@ -468,10 +468,15 @@
     };
 
     function ouvrirDepot() {
+        // Chef : tous les jalons de ses projets ; membre : les jalons où il a une tâche
         var mesJalons = {};
-        etat.taches.forEach(function (t) { mesJalons[t.idJalon] = t.jalon; });
+        if (estChef()) etat.jalons.forEach(function (j) { mesJalons[j.idJalon] = j.titre; });
+        else etat.taches.forEach(function (t) { mesJalons[t.idJalon] = t.jalon; });
         var choix = Object.keys(mesJalons).map(function (k) { return [k, mesJalons[k]]; });
-        if (!choix.length) { toast("Vous n'avez aucune tâche, donc aucun jalon où déposer.", true); return; }
+        if (!choix.length) {
+            toast(estChef() ? "Créez d'abord un jalon." : "Vous n'avez aucune tâche, donc aucun jalon où déposer.", true);
+            return;
+        }
         ouvrirModal("Déposer un livrable",
             champ("Fichier", '<input name="fichier" type="file">')
             + champ("Nom affiché", '<input name="nom" placeholder="Par défaut : le nom du fichier">')

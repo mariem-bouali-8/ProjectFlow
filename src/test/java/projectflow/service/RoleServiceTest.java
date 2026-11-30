@@ -59,7 +59,7 @@ class RoleServiceTest {
     }
 
     @Test
-    void testChefNePeutPasSoumettreLivrable() {
-        assertFalse(roleService.peutSoumettreLivrable(Role.CHEF_PROJET));
+    void testChefPeutSoumettreLivrable() {
+        assertTrue(roleService.peutSoumettreLivrable(Role.CHEF_PROJET));
     }
 }

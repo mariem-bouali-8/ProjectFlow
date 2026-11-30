@@ -2,10 +2,13 @@
 package projectflow.service;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import org.springframework.stereotype.Service;
 
 @Service
 public class TacheService {
+
+    private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     /**
      * Vérifie les échéances d'une tâche.
@@ -30,7 +33,7 @@ public class TacheService {
         if (dateTache.isAfter(dateJalon)) {
             throw new IllegalArgumentException(
                 "La date de la tâche ne peut pas dépasser "
-                + "la date d'échéance du jalon."
+                + "la date d'échéance du jalon (" + dateJalon.format(FORMAT) + ")."
             );
         }
 
@@ -38,7 +41,7 @@ public class TacheService {
         if (dateJalon.isAfter(dateFinProjet)) {
             throw new IllegalArgumentException(
                 "La date du jalon ne peut pas dépasser "
-                + "la date de fin du projet."
+                + "la date de fin du projet (" + dateFinProjet.format(FORMAT) + ")."
             );
         }
     }

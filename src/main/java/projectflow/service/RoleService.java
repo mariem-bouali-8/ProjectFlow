@@ -24,7 +24,8 @@ public class RoleService {
     }
 
     // Vérifier si l'utilisateur peut soumettre un livrable
+    // (spécification : le chef de projet ET les membres peuvent déposer)
     public boolean peutSoumettreLivrable(Role role) {
-        return role == Role.MEMBRE;
+        return role == Role.CHEF_PROJET || role == Role.MEMBRE;
     }
 }

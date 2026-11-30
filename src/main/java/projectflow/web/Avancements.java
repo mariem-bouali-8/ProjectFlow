@@ -34,7 +34,6 @@ public class Avancements {
     }
 
     private int calculer(int total, int termine) {
-        if (total == 0) return 0; // aucune tâche pondérée : 0 % (le service refuse ce cas)
         return (int) Math.round(avancementService.calculerAvancement(total, termine));
     }
 }

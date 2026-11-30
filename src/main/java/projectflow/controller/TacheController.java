@@ -29,7 +29,6 @@ import projectflow.web.Erreurs;
  */
 @RestController
 @RequestMapping("/api/taches")
-@CrossOrigin(origins = "*")
 public class TacheController {
 
     private static final Set<String> PRIORITES = Set.of("HAUTE", "MOYENNE", "BASSE");

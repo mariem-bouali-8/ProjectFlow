@@ -43,12 +43,10 @@ class AvancementServiceTest {
         assertEquals(0.0, resultat, 0.001);
     }
 
-    // Test 4 : Poids total égal à zéro
+    // Test 4 : Poids total égal à zéro (aucune tâche) : 0 %
     @Test
     void testPoidsTotalZero() {
-        assertThrows(IllegalArgumentException.class, () ->
-            avancementService.calculerAvancement(0, 0)
-        );
+        assertEquals(0.0, avancementService.calculerAvancement(0, 0), 0.001);
     }
 
     // Test 5 : Poids terminé supérieur au poids total

@@ -60,6 +60,16 @@ class TacheServiceTest {
     }
 
     @Test
+    void testMessageContientDateDuJalon() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () ->
+            tacheService.verifierEcheances(
+                LocalDate.of(2026, 11, 20), LocalDate.of(2026, 11, 15), LocalDate.of(2026, 12, 15)
+            )
+        );
+        assertTrue(e.getMessage().contains("15/11/2026"));
+    }
+
+    @Test
     void testDateManquante() {
         LocalDate dateJalon = LocalDate.now().plusDays(5);
         LocalDate dateFinProjet = LocalDate.now().plusDays(10);

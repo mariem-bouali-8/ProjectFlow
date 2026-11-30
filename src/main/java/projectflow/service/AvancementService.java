@@ -24,11 +24,9 @@ public class AvancementService {
             );
         }
 
-        // Vérifier que le poids total n'est pas nul
+        // Aucune tâche pondérée (jalon ou projet encore vide) : 0 %
         if (poidsTotal == 0) {
-            throw new IllegalArgumentException(
-                "Le projet ne contient aucune tâche pondérée."
-            );
+            return 0;
         }
 
         // Vérifier que le poids terminé ne dépasse pas le total
