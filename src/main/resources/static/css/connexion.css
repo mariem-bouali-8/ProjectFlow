@@ -1,0 +1,69 @@
+/* =====================================================================
+   ProjectFlow — page de connexion / inscription (utilise les couleurs d'espace.css)
+   ===================================================================== */
+
+.ecran { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; }
+
+/* ---------------- Panneau de gauche ---------------- */
+.marque {
+    position: relative; overflow: hidden; color: #e3f2f1;
+    display: flex; flex-direction: column; gap: 2rem;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    background: radial-gradient(circle at 85% 10%, rgba(79, 193, 184, .35), transparent 45%),
+                radial-gradient(circle at 10% 95%, rgba(79, 193, 184, .22), transparent 40%),
+                linear-gradient(150deg, #0e6e6e 0%, #12263a 75%);
+}
+.marque .logo { font: 800 1.7rem var(--head); color: #fff; }
+.marque .logo span { color: #7fe0d7; }
+.marque-texte { margin-top: auto; display: grid; gap: 1rem; max-width: 34rem; }
+.marque h1 { font-size: clamp(1.9rem, 3.4vw, 2.7rem); font-weight: 800; color: #fff; letter-spacing: -.01em; }
+.marque p { color: #c7e4e1; font-size: 1.08rem; }
+.atouts { list-style: none; padding: 0; display: grid; gap: .7rem; margin-top: .6rem; }
+.atouts li { display: flex; align-items: center; gap: .7rem; font-weight: 500; }
+.atouts svg { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; stroke-width: 2.4; }
+
+.apercu {
+    display: grid; gap: .45rem; max-width: 26rem; padding: 1.2rem 1.3rem; border-radius: 16px;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(6px);
+}
+.apercu-ligne { display: flex; justify-content: space-between; font-weight: 600; font-size: .92rem; margin-top: .3rem; }
+.apercu .piste { background: rgba(255, 255, 255, .15); }
+.apercu .rempli { background: #7fe0d7; }
+.marque .pied { margin-top: auto; font-size: .85rem; color: #9fc4c0; }
+
+/* ---------------- Panneau de droite ---------------- */
+.panneau { position: relative; display: grid; place-items: center; padding: 2rem 1rem; background: var(--bg); }
+.panneau .theme { position: absolute; top: 1.2rem; right: 1.2rem; }
+.boite {
+    width: min(440px, 100%); background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 1.6rem 1.8rem 1.8rem; box-shadow: var(--ombre);
+}
+.onglets { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; padding: .3rem; background: var(--alt); border-radius: 11px; margin-bottom: 1.5rem; }
+.onglets button { font: 700 .95rem var(--body); border: 0; background: none; color: var(--muted); padding: .55rem; border-radius: 8px; cursor: pointer; }
+.onglets button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(16, 38, 58, .12); }
+
+.boite form { display: grid; gap: 1rem; }
+.boite h2 { font-size: 1.6rem; }
+.boite .doux { margin-top: -.6rem; }
+.champ input { width: 100%; padding: .7rem .8rem; }
+.avec-oeil { position: relative; }
+.avec-oeil input { padding-right: 2.8rem; }
+.oeil { position: absolute; right: .4rem; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); cursor: pointer; padding: .3rem; display: grid; }
+.oeil[aria-pressed="true"] { color: var(--accent); }
+.btn.grand { padding: .8rem; font-size: 1rem; }
+.bascule { text-align: center; color: var(--muted); font-size: .93rem; }
+.bascule .btn-lien { padding: 0 .2rem; }
+
+/* Barre de force du mot de passe */
+.force { display: block; height: 5px; border-radius: 99px; background: var(--alt); overflow: hidden; }
+.force span { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .2s, background .2s; }
+.force.f1 span { width: 33%; background: var(--bad); }
+.force.f2 span { width: 66%; background: var(--warn); }
+.force.f3 span { width: 100%; background: var(--ok); }
+
+@media (max-width: 860px) {
+    .ecran { grid-template-columns: 1fr; }
+    .marque { gap: 1.2rem; }
+    .marque-texte { margin-top: 1rem; }
+    .apercu, .marque .pied { display: none; }
+}

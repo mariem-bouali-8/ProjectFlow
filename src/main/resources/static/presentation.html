@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ProjectFlow : organisez les projets étudiants, suivez les tâches, gérez les livrables et respectez les échéances.">
+    <title>ProjectFlow | Gestion des projets</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header>
+        <a class="logo" href="#accueil">Project<span>Flow</span></a>
+        <nav aria-label="Navigation principale">
+            <a href="#accueil">Accueil</a>
+            <a href="#fonctionnalites">Fonctionnalités</a>
+            <a href="#connexion" class="nav-cta">Connexion</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="hero-band">
+        <section id="accueil" class="hero">
+            <div class="hero-content">
+                <h1>Gérez vos projets étudiants sans perdre une échéance.</h1>
+                <p class="description">
+                    ProjectFlow réunit projets, jalons, tâches et livrables au même endroit.
+                    L'avancement et les retards sont calculés automatiquement.
+                </p>
+                <a href="#fonctionnalites" class="btn">Découvrir la plateforme</a>
+            </div>
+
+            <svg class="hero-art" viewBox="0 0 480 360" role="img" aria-label="Tableau de suivi d'un jalon avec trois colonnes de tâches et un avancement de 40 %">
+                <rect class="blob" x="40" y="30" width="420" height="320" rx="40"/>
+                <rect class="s-win" x="10" y="10" width="460" height="340" rx="16"/>
+                <path class="s-bar" d="M10 26a16 16 0 0 1 16-16h428a16 16 0 0 1 16 16v26H10z"/>
+                <circle cx="30" cy="31" r="5" fill="#e5645a"/><circle cx="48" cy="31" r="5" fill="#e0a030"/><circle cx="66" cy="31" r="5" fill="#3fae6a"/>
+                <text x="240" y="36" text-anchor="middle" class="t-mute" font-size="13">Jalon Conception</text>
+
+                <g class="t-head" font-size="12" font-weight="600">
+                    <text x="28" y="80">À faire</text><text x="170" y="80">En cours</text><text x="312" y="80">Terminée</text>
+                </g>
+                <g>
+                    <rect class="s-card" x="24" y="90" width="132" height="52" rx="8"/>
+                    <rect class="s-line" x="36" y="102" width="84" height="7" rx="3.5"/><rect class="s-pill-bad" x="36" y="120" width="40" height="12" rx="6"/>
+                    <rect class="s-card" x="24" y="150" width="132" height="52" rx="8"/>
+                    <rect class="s-line" x="36" y="162" width="64" height="7" rx="3.5"/><rect class="s-pill-warn" x="36" y="180" width="40" height="12" rx="6"/>
+
+                    <rect class="s-card" x="166" y="90" width="132" height="52" rx="8"/>
+                    <rect class="s-line" x="178" y="102" width="92" height="7" rx="3.5"/><rect class="s-pill-warn" x="178" y="120" width="40" height="12" rx="6"/>
+
+                    <rect class="s-card" x="308" y="90" width="132" height="52" rx="8"/>
+                    <rect class="s-line done" x="320" y="102" width="76" height="7" rx="3.5"/><rect class="s-pill-ok" x="320" y="120" width="40" height="12" rx="6"/>
+                    <path d="M418 108l5 5 9-10" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+
+                <rect class="s-card" x="24" y="226" width="416" height="100" rx="10"/>
+                <text x="44" y="256" class="t-head" font-size="14" font-weight="600">Avancement du jalon</text>
+                <text x="44" y="278" class="t-mute" font-size="12">2 ÷ (2 + 3) × 100</text>
+                <rect class="s-track" x="44" y="294" width="250" height="12" rx="6"/>
+                <rect class="s-fill" x="44" y="294" width="100" height="12" rx="6"/>
+                <circle class="s-track-ring" cx="374" cy="276" r="32" fill="none" stroke-width="9"/>
+                <circle class="s-fill-ring" cx="374" cy="276" r="32" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="80.4 201" transform="rotate(-90 374 276)"/>
+                <text x="374" y="281" text-anchor="middle" class="t-head" font-size="15" font-weight="700">40 %</text>
+            </svg>
+        </section>
+    </div>
+
+        <section id="fonctionnalites" class="features">
+            <h2>Tout votre projet au même endroit</h2>
+            <p class="intro">Quatre fonctions, un contrôle automatique des règles à chaque enregistrement.</p>
+
+            <div class="feature-container">
+                <div class="feature-card">
+                    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+                    <h3>Gestion des projets</h3>
+                    <p>Le chef de projet crée le projet, ses jalons et ses tâches, puis affecte les membres.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></svg></span>
+                    <h3>Suivi des tâches</h3>
+                    <p>Chaque tâche a un poids, une priorité et un statut. L'avancement du jalon se calcule à partir des poids.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2.5 2.5L16 13"/></svg></span>
+                    <h3>Gestion des échéances</h3>
+                    <p>L'échéance d'une tâche ne dépasse jamais celle de son jalon, ni la fin du projet. Les retards sont signalés.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg></span>
+                    <h3>Livrables</h3>
+                    <p>Tous les profils déposent un livrable. Le chef de projet le valide une fois les tâches du jalon terminées, ou le rejette avec un motif.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="connexion" class="login-section">
+            <div>
+                <svg class="login-art" viewBox="0 0 320 140" aria-hidden="true">
+                    <rect class="s-card" x="4" y="4" width="312" height="132" rx="14"/>
+                    <path d="M160 22l34 12v26c0 22-14 38-34 46-20-8-34-24-34-46V34z" fill="var(--accent)"/>
+                    <rect x="148" y="62" width="24" height="18" rx="3" fill="var(--on-accent)"/>
+                    <path d="M152 62v-6a8 8 0 0 1 16 0v6" fill="none" stroke="var(--on-accent)" stroke-width="3"/>
+                    <circle cx="64" cy="58" r="14" class="s-fill"/><path d="M38 108a26 26 0 0 1 52 0z" class="s-fill"/>
+                    <circle cx="256" cy="58" r="14" fill="#e0a030"/><path d="M230 108a26 26 0 0 1 52 0z" fill="#e0a030"/>
+                    <text x="64" y="126" text-anchor="middle" class="t-mute" font-size="11">Chef de projet</text>
+                    <text x="256" y="126" text-anchor="middle" class="t-mute" font-size="11">Membre</text>
+                </svg>
+                <h2>Connexion</h2>
+                <p>Connectez-vous avec votre adresse e-mail. Vos droits dépendent de votre profil.</p>
+                <dl class="roles">
+                    <dt>Chef de projet</dt><dd>Gère projets, jalons, tâches et affectations. Valide ou rejette les livrables.</dd>
+                    <dt>Membre</dt><dd>Consulte ses tâches, change leur statut et dépose des livrables.</dd>
+                </dl>
+            </div>
+
+            <form id="login" class="login" novalidate>
+                <label for="email">Adresse e-mail</label>
+                <input type="email" id="email" autocomplete="username" placeholder="prenom.nom@isitcom.tn" required>
+                <p class="error" id="email-err" role="alert"></p>
+
+                <label for="mdp">Mot de passe</label>
+                <input type="password" id="mdp" autocomplete="current-password" required>
+                <p class="error" id="mdp-err" role="alert"></p>
+
+                <button type="submit" class="btn">Se connecter</button>
+                <p class="status" id="login-out" role="status"></p>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 ProjectFlow. Tous droits réservés.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
