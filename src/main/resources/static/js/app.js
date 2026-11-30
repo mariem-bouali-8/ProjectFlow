@@ -41,13 +41,50 @@
                 "Le mot de passe contient au moins 6 caractères."
             );
 
-            document.getElementById("login-out").textContent =
+            var sortie = document.getElementById("login-out");
+            sortie.textContent =
                 (a && b)
                     ? "Formulaire valide. Vérification de votre profil…"
                     : "";
 
+            if (!(a && b)) return;
+
+            // Connexion réelle : vérification de l'e-mail et du mot de passe dans MySQL
+            fetch("/api/auth/connexion", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({ email: email.value.trim(), motDePasse: mdp.value })
+            })
+                .then(function (r) {
+                    return r.json().then(function (d) {
+                        if (!r.ok) throw new Error(d.message || "Connexion impossible.");
+                        return d;
+                    });
+                })
+                .then(function () {
+                    window.location.href = "app.html"; // espace connecté
+                })
+                .catch(function (err) {
+                    sortie.textContent = err.message;
+                    mdp.value = "";
+                    mdp.focus();
+                });
+
         });
     }
+
+    // Déjà connecté ? Le bouton « Connexion » du menu mène directement à l'espace.
+    fetch("/api/auth/moi", { credentials: "same-origin" })
+        .then(function (r) {
+            if (!r.ok) return;
+            var cta = document.querySelector(".nav-cta");
+            if (cta) {
+                cta.textContent = "Mon espace";
+                cta.setAttribute("href", "app.html");
+            }
+        })
+        .catch(function () { /* serveur arrêté : on garde la page telle quelle */ });
 
 })();
 
@@ -226,48 +263,4 @@
 })();
 
 
-// ===== 3. Récupération des tâches depuis MySQL =====
-
-(function () {
-
-    "use strict";
-
-    function chargerTaches() {
-
-        fetch("/api/taches")
-
-            .then(function (response) {
-
-                if (!response.ok) {
-                    throw new Error(
-                        "Erreur lors du chargement des tâches."
-                    );
-                }
-
-                return response.json();
-
-            })
-
-            .then(function (taches) {
-
-                console.log(
-                    "Tâches récupérées depuis MySQL :",
-                    taches
-                );
-
-            })
-
-            .catch(function (erreur) {
-
-                console.error(
-                    "Erreur lors de la récupération des tâches :",
-                    erreur
-                );
-
-            });
-
-    }
-
-    chargerTaches();
-
-})();
+// ===== 3. Les tâches sont maintenant affichées dans l'espace connecté (app.html, js/espace.js) =====
