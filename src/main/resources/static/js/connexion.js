@@ -26,19 +26,15 @@
         .then(function (r) { if (r.ok) window.location.replace("app.html"); })
         .catch(function () { /* serveur arrêté */ });
 
-    // ---------------- Onglets Connexion / Inscription ----------------
+    // ---------------- Passer de la connexion à l'inscription (liens en bas des formulaires) ----------------
     function montrer(nom) {
         var inscription = nom === "inscription";
         $("#form-connexion").hidden = inscription;
         $("#form-inscription").hidden = !inscription;
-        $("#onglet-connexion").setAttribute("aria-selected", String(!inscription));
-        $("#onglet-inscription").setAttribute("aria-selected", String(inscription));
         document.title = "ProjectFlow | " + (inscription ? "Inscription" : "Connexion");
         history.replaceState(null, "", inscription ? "#inscription" : "#connexion");
         (inscription ? $("#i-prenom") : $("#c-email")).focus();
     }
-    $("#onglet-connexion").addEventListener("click", function () { montrer("connexion"); });
-    $("#onglet-inscription").addEventListener("click", function () { montrer("inscription"); });
     document.querySelectorAll("[data-aller]").forEach(function (b) {
         b.addEventListener("click", function () { montrer(b.dataset.aller); });
     });
