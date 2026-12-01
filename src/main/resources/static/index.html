@@ -26,26 +26,25 @@
                 <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Validation contrôlée des livrables</li>
             </ul>
         </div>
-        <ol class="etapes" aria-label="Le travail dans ProjectFlow">
-            <li>
-                <span class="etape-ico"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
-                <strong>Planifier</strong>
-                <span>Projets et jalons</span>
-            </li>
-            <li>
-                <span class="etape-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/></svg></span>
-                <strong>Suivre</strong>
-                <span>Tâches et équipe</span>
-            </li>
-            <li>
-                <span class="etape-ico"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg></span>
-                <strong>Livrer</strong>
-                <span>Livrables validés</span>
-            </li>
-        </ol>
-        <a class="decouvrir" href="presentation.html">Découvrir ProjectFlow →</a>
-        <p class="pied">ISITCom Sousse · Mini-projet Génie Logiciel</p>
-    </section>
+        <!-- Illustration : un petit tableau de tâches (décoratif) -->
+        <div class="kanban" aria-hidden="true">
+            <div class="col">
+                <p class="col-titre"><i class="pt info"></i>À faire</p>
+                <div class="tc"><b>Rédiger le rapport</b><span class="bd neutre">Basse</span><span class="av a2">YB</span></div>
+                <div class="tc"><b>Préparer la démo</b><span class="bd warn">Moyenne</span><span class="av a1">SA</span></div>
+            </div>
+            <div class="col decale">
+                <p class="col-titre"><i class="pt warn"></i>En cours</p>
+                <div class="tc actif"><b>Interface web</b><span class="bd bad">Haute</span><span class="av a3">NK</span><span class="av a1">SA</span></div>
+                <div class="tc"><b>Services métier</b><span class="bd warn">Moyenne</span><span class="av a2">MB</span></div>
+            </div>
+            <div class="col">
+                <p class="col-titre"><i class="pt ok"></i>Terminée</p>
+                <div class="tc fait"><b>Diagramme UML</b><span class="bd ok">Validé</span></div>
+                <div class="tc fait"><b>Base de données</b><span class="bd ok">Validé</span></div>
+            </div>
+        </div>
+        <a class="decouvrir" href="presentation.html">Découvrir ProjectFlow →</a>    </section>
 
     <!-- ===================== Formulaires ===================== -->
     <main class="panneau">

@@ -22,20 +22,36 @@
 .atouts li { display: flex; align-items: center; gap: .7rem; font-weight: 500; }
 .atouts svg { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; stroke-width: 2.4; }
 
-/* Trois étapes : Planifier → Suivre → Livrer */
-.etapes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; max-width: 34rem; position: relative; }
-.etapes::before {
-    content: ""; position: absolute; top: 27px; left: 16%; right: 16%; height: 2px;
-    background: linear-gradient(90deg, rgba(127, 224, 215, .15), rgba(127, 224, 215, .6), rgba(127, 224, 215, .15));
+/* Illustration : petit tableau de tâches en verre dépoli */
+.kanban {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; max-width: 36rem; padding: 1rem;
+    border-radius: 18px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14);
+    backdrop-filter: blur(8px); box-shadow: 0 24px 60px rgba(4, 20, 30, .35);
+    transform: perspective(1200px) rotateX(6deg) rotateY(-8deg); animation: flotte 7s ease-in-out infinite;
 }
-.etapes li { position: relative; display: grid; justify-items: center; text-align: center; gap: .25rem; }
-.etape-ico {
-    width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; margin-bottom: .4rem;
-    background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); backdrop-filter: blur(6px); color: #7fe0d7;
+.col { display: grid; gap: .55rem; align-content: start; }
+.col.decale { margin-top: 1.1rem; }
+.col-titre { display: flex; align-items: center; gap: .45rem; font-size: .78rem !important; font-weight: 700;
+             letter-spacing: .06em; text-transform: uppercase; color: #cfe7e4 !important; }
+.pt { width: 8px; height: 8px; border-radius: 50%; }
+.pt.info { background: #93b4ff; } .pt.warn { background: #f3c06b; } .pt.ok { background: #7fdca2; }
+.tc { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .6rem .65rem;
+      border-radius: 11px; background: rgba(255, 255, 255, .95); box-shadow: 0 6px 16px rgba(4, 20, 30, .25); }
+.tc b { width: 100%; color: #13293d; font-size: .82rem; line-height: 1.25; }
+.tc.actif { outline: 2px solid #7fe0d7; outline-offset: 2px; }
+.tc.fait b { color: #5a6d82; text-decoration: line-through; }
+.bd { font-size: .66rem; font-weight: 700; padding: .12rem .45rem; border-radius: 99px; margin-right: auto; }
+.bd.bad { background: #fde7e5; color: #b42318; } .bd.warn { background: #fdf1dc; color: #a15c07; }
+.bd.ok { background: #e2f4e9; color: #17663a; } .bd.neutre { background: #edf0f4; color: #5a6d82; }
+.bd + .av { margin-left: auto; }
+.av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .58rem; font-weight: 700;
+      color: #fff; border: 2px solid #fff; margin-left: -6px; }
+.av.a1 { background: #0e6e6e; } .av.a2 { background: #7c3aed; } .av.a3 { background: #d97706; }
+@keyframes flotte {
+    0%, 100% { transform: perspective(1200px) rotateX(6deg) rotateY(-8deg) translateY(0); }
+    50% { transform: perspective(1200px) rotateX(6deg) rotateY(-8deg) translateY(-8px); }
 }
-.etape-ico svg { width: 26px; height: 26px; }
-.etapes strong { color: #fff; font-size: 1.02rem; }
-.etapes li > span:last-child { color: #a9cfcb; font-size: .86rem; }
+@media (prefers-reduced-motion: reduce) { .kanban { animation: none; } }
 .decouvrir { align-self: flex-start; color: #fff; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .4); padding-bottom: 2px; }
 .decouvrir:hover { border-bottom-color: #7fe0d7; color: #7fe0d7; }
 .marque .pied { margin-top: auto; font-size: .85rem; color: #9fc4c0; }
@@ -74,5 +90,5 @@
     .ecran { grid-template-columns: 1fr; }
     .marque { gap: 1.2rem; }
     .marque-texte { margin-top: 1rem; }
-    .etapes, .marque .pied { display: none; }
+    .kanban { display: none; }
 }
