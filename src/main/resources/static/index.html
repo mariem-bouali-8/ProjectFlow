@@ -26,14 +26,23 @@
                 <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Validation contrôlée des livrables</li>
             </ul>
         </div>
-        <div class="apercu" aria-hidden="true">
-            <div class="apercu-ligne"><span>Conception</span><b>100 %</b></div>
-            <span class="piste"><span class="rempli" style="width:100%"></span></span>
-            <div class="apercu-ligne"><span>Développement</span><b>40 %</b></div>
-            <span class="piste"><span class="rempli" style="width:40%"></span></span>
-            <div class="apercu-ligne"><span>Rapport final</span><b>0 %</b></div>
-            <span class="piste"><span class="rempli" style="width:2%"></span></span>
-        </div>
+        <ol class="etapes" aria-label="Le travail dans ProjectFlow">
+            <li>
+                <span class="etape-ico"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+                <strong>Planifier</strong>
+                <span>Projets et jalons</span>
+            </li>
+            <li>
+                <span class="etape-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/></svg></span>
+                <strong>Suivre</strong>
+                <span>Tâches et équipe</span>
+            </li>
+            <li>
+                <span class="etape-ico"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg></span>
+                <strong>Livrer</strong>
+                <span>Livrables validés</span>
+            </li>
+        </ol>
         <a class="decouvrir" href="presentation.html">Découvrir ProjectFlow →</a>
         <p class="pied">ISITCom Sousse · Mini-projet Génie Logiciel</p>
     </section>
@@ -48,8 +57,8 @@
         <div class="boite">
             <!-- ---------- Connexion ---------- -->
             <form id="form-connexion" novalidate>
-                <h2>Bon retour</h2>
-                <p class="doux">Connectez-vous à votre espace ProjectFlow.</p>
+                <h2>Connexion</h2>
+                <p class="doux">Accédez à votre espace ProjectFlow.</p>
 
                 <div class="champ">
                     <label for="c-email">Adresse e-mail</label>

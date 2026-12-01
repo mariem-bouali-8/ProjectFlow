@@ -22,13 +22,20 @@
 .atouts li { display: flex; align-items: center; gap: .7rem; font-weight: 500; }
 .atouts svg { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; stroke-width: 2.4; }
 
-.apercu {
-    display: grid; gap: .45rem; max-width: 26rem; padding: 1.2rem 1.3rem; border-radius: 16px;
-    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(6px);
+/* Trois étapes : Planifier → Suivre → Livrer */
+.etapes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; max-width: 34rem; position: relative; }
+.etapes::before {
+    content: ""; position: absolute; top: 27px; left: 16%; right: 16%; height: 2px;
+    background: linear-gradient(90deg, rgba(127, 224, 215, .15), rgba(127, 224, 215, .6), rgba(127, 224, 215, .15));
 }
-.apercu-ligne { display: flex; justify-content: space-between; font-weight: 600; font-size: .92rem; margin-top: .3rem; }
-.apercu .piste { background: rgba(255, 255, 255, .15); }
-.apercu .rempli { background: #7fe0d7; }
+.etapes li { position: relative; display: grid; justify-items: center; text-align: center; gap: .25rem; }
+.etape-ico {
+    width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; margin-bottom: .4rem;
+    background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); backdrop-filter: blur(6px); color: #7fe0d7;
+}
+.etape-ico svg { width: 26px; height: 26px; }
+.etapes strong { color: #fff; font-size: 1.02rem; }
+.etapes li > span:last-child { color: #a9cfcb; font-size: .86rem; }
 .decouvrir { align-self: flex-start; color: #fff; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .4); padding-bottom: 2px; }
 .decouvrir:hover { border-bottom-color: #7fe0d7; color: #7fe0d7; }
 .marque .pied { margin-top: auto; font-size: .85rem; color: #9fc4c0; }
@@ -67,5 +74,5 @@
     .ecran { grid-template-columns: 1fr; }
     .marque { gap: 1.2rem; }
     .marque-texte { margin-top: 1rem; }
-    .apercu, .marque .pied { display: none; }
+    .etapes, .marque .pied { display: none; }
 }
