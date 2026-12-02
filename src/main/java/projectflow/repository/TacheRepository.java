@@ -47,19 +47,19 @@ public class TacheRepository {
                 .stream().findFirst();
     }
 
-    /** Toutes les tâches des projets dont l'utilisateur est le chef. */
-    public List<Tache> trouverParChef(int idChef) {
+    /** Toutes les tâches d'un projet (vue du chef de ce projet). */
+    public List<Tache> trouverParProjet(int idProjet) {
         return jdbcTemplate.query("SELECT t.* FROM tache t JOIN jalon j ON j.id_jalon = t.id_jalon"
-                        + " JOIN projet p ON p.id_projet = j.id_projet WHERE p.id_utilisateur = ?"
-                        + " ORDER BY t.date_echeance",
-                TacheRepository::lire, idChef);
+                        + " WHERE j.id_projet = ? ORDER BY t.date_echeance",
+                TacheRepository::lire, idProjet);
     }
 
-    /** Tâches affectées à un membre. */
-    public List<Tache> trouverParMembre(int idUtilisateur) {
+    /** Tâches d'un projet affectées à un membre. */
+    public List<Tache> trouverParMembre(int idUtilisateur, int idProjet) {
         return jdbcTemplate.query("SELECT t.* FROM tache t JOIN affecter a ON a.id_tache = t.id_tache"
-                        + " WHERE a.id_utilisateur = ? ORDER BY t.date_echeance",
-                TacheRepository::lire, idUtilisateur);
+                        + " JOIN jalon j ON j.id_jalon = t.id_jalon"
+                        + " WHERE a.id_utilisateur = ? AND j.id_projet = ? ORDER BY t.date_echeance",
+                TacheRepository::lire, idUtilisateur, idProjet);
     }
 
     public List<Tache> trouverParJalon(int idJalon) {

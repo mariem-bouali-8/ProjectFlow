@@ -7,12 +7,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpSession;
-import projectflow.model.Role;
+import projectflow.model.Projet;
 import projectflow.model.Utilisateur;
 import projectflow.repository.UtilisateurRepository;
 import projectflow.web.Acces;
 
-/** GET /api/utilisateurs/membres : liste des membres, pour l'affectation des tâches (chef). */
+/** GET /api/utilisateurs/membres : membres du projet ouvert (ceux qui l'ont rejoint avec le code). */
 @RestController
 @RequestMapping("/api/utilisateurs")
 public class UtilisateurController {
@@ -27,7 +27,7 @@ public class UtilisateurController {
 
     @GetMapping("/membres")
     public List<Utilisateur> membres(HttpSession session) {
-        acces.chef(session);
-        return utilisateurs.trouverParRole(Role.MEMBRE);
+        Projet p = acces.projetOuvert(session);
+        return utilisateurs.membresDuProjet(p.idProjet());
     }
 }

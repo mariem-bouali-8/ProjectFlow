@@ -9,8 +9,9 @@ Mini-projet de Génie Logiciel — ISITCom Sousse (2LM).
 
 ## Fonctionnalités
 
-- Connexion et **inscription** (nouveau compte = profil Membre)
-- **Deux profils :** Chef de projet (gère tout, valide les livrables) et Membre (suit ses tâches, dépose des livrables)
+- Connexion et **inscription** (un compte n'a pas de rôle fixe)
+- **Plusieurs projets par compte, un rôle par projet :** le bouton **+** propose *Chef de projet* (créer un projet : un **code d'invitation** est généré) ou *Membre* (rejoindre un projet avec ce code). On peut être chef du projet 1 et membre du projet 2, et passer de l'un à l'autre dans la barre latérale.
+- **Chef de projet** : gère le projet, les jalons et les tâches, affecte les membres, valide les livrables. **Membre** : suit ses tâches, dépose des livrables
 - **Tableau de bord :** chiffres clés, avancement des jalons, tâches à surveiller
 - **Tâches :** recherche, filtres combinés (statut, priorité, jalon, membre, en retard), tri, affectation des membres
 - **Livrables :** dépôt de fichier, téléchargement, validation / rejet
@@ -39,11 +40,11 @@ Mini-projet de Génie Logiciel — ISITCom Sousse (2LM).
 
 ### Comptes de test
 
-| Profil | E-mail | Mot de passe |
-|---|---|---|
-| Chef de projet | `chef@isitcom.tn` | `chef123` |
-| Membre | `sara@isitcom.tn` | `sara123` |
-| Membre | `youssef@isitcom.tn` | `youssef123` |
+| Compte | Mot de passe | Projet 1 « E-Commerce » (code `PF-4QH9TZ`) | Projet 2 « Covoiturage » (code `PF-K7M2XQ`) |
+|---|---|---|---|
+| `chef@isitcom.tn` (Mohamed) | `chef123` | Chef de projet | Membre |
+| `sara@isitcom.tn` | `sara123` | Membre | Chef de projet |
+| `youssef@isitcom.tn` | `youssef123` | Membre | Membre |
 
 ## Architecture
 
@@ -65,8 +66,8 @@ database/
 
 ## Équipe
 
-| Membre | Rôle |
-|---|---|
-| Tasnim Abdeslem | Base de données (modèle relationnel, script SQL) |
-| Mariem Bouali | Logique métier (services, règles R1/R2/R3, profils) |
-| Nour Kbeili | Interface (pages web, recherche, filtres) et API |
+|      Membre     |                         Rôle                         |
+|-----------------|------------------------------------------------------|
+| Tasnim Abdeslem |  Base de données (modèle relationnel, script SQL)    |
+|  Mariem Bouali  | Logique métier (services, règles R1/R2/R3, profils)  |
+|   Nour Kebaili  |  Interface (pages web, recherche, filtres) et API    |

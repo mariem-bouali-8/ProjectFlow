@@ -20,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import jakarta.servlet.http.HttpSession;
 import projectflow.model.Jalon;
 import projectflow.model.Livrable;
+import projectflow.model.Projet;
 import projectflow.model.Utilisateur;
 import projectflow.repository.JalonRepository;
 import projectflow.repository.LivrableRepository;
@@ -31,7 +32,7 @@ import projectflow.web.Erreurs;
 
 /**
  * API des livrables.
- *  GET   /api/livrables                 livrables visibles
+ *  GET   /api/livrables                 livrables du projet ouvert
  *  POST  /api/livrables                 déposer un fichier (RoleService.peutSoumettreLivrable)
  *  GET   /api/livrables/{id}/fichier    télécharger le fichier
  *  PATCH /api/livrables/{id}/valider    valider (chef) -> R3 : toutes les tâches du jalon terminées
@@ -68,8 +69,7 @@ public class LivrableController {
 
     @GetMapping
     public List<LivrableVue> lister(HttpSession session) {
-        Utilisateur u = acces.connecte(session);
-        return visibles(u).stream().map(this::vue).toList();
+        return visibles(session).stream().map(this::vue).toList();
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -77,16 +77,17 @@ public class LivrableController {
                                        @RequestParam(required = false) String nom,
                                        @RequestParam MultipartFile fichier,
                                        HttpSession session) throws IOException {
+        Projet projet = acces.projetOuvert(session);
         Utilisateur u = acces.connecte(session);
         if (!roleService.peutSoumettreLivrable(u.role())) {
             throw new Erreurs.AccesRefuse("Votre profil ne permet pas de déposer un livrable.");
         }
         Jalon j;
         if (u.estChef()) {
-            j = acces.jalonDuChef(u, idJalon); // le chef dépose dans les jalons de ses projets
+            j = acces.jalonDuChef(u, idJalon); // le chef dépose dans les jalons de son projet
         } else {
             j = jalons.trouver(idJalon).orElseThrow(() -> new Erreurs.Introuvable("Jalon introuvable."));
-            boolean aUneTache = taches.trouverParMembre(u.idUtilisateur()).stream().anyMatch(t -> t.idJalon() == idJalon);
+            boolean aUneTache = taches.trouverParMembre(u.idUtilisateur(), projet.idProjet()).stream().anyMatch(t -> t.idJalon() == idJalon);
             if (!aUneTache) throw new Erreurs.AccesRefuse("Vous n'avez aucune tâche dans ce jalon.");
         }
         if (fichier == null || fichier.isEmpty()) throw new IllegalArgumentException("Choisissez un fichier.");
@@ -106,8 +107,7 @@ public class LivrableController {
 
     @GetMapping("/{id}/fichier")
     public ResponseEntity<Resource> telecharger(@PathVariable int id, HttpSession session) {
-        Utilisateur u = acces.connecte(session);
-        Livrable l = visibles(u).stream().filter(x -> x.idLivrable() == id).findFirst()
+        Livrable l = visibles(session).stream().filter(x -> x.idLivrable() == id).findFirst()
                 .orElseThrow(() -> new Erreurs.Introuvable("Livrable introuvable."));
         Path p = Paths.get(l.cheminFichier());
         if (!Files.isRegularFile(p)) {
@@ -143,6 +143,7 @@ public class LivrableController {
     // ------------------------------------------------------------------ utilitaires
 
     private Utilisateur verifierValideur(HttpSession session) {
+        acces.projetOuvert(session);
         Utilisateur u = acces.connecte(session);
         if (!roleService.peutValiderLivrable(u.role())) {
             throw new Erreurs.AccesRefuse("Seul le chef de projet peut valider ou rejeter un livrable.");
@@ -156,8 +157,10 @@ public class LivrableController {
         return l;
     }
 
-    private List<Livrable> visibles(Utilisateur u) {
-        return u.estChef() ? livrables.trouverParChef(u.idUtilisateur()) : livrables.trouverPourMembre(u.idUtilisateur());
+    private List<Livrable> visibles(HttpSession session) {
+        Projet p = acces.projetOuvert(session);
+        Utilisateur u = acces.connecte(session);
+        return u.estChef() ? livrables.trouverParProjet(p.idProjet()) : livrables.trouverPourMembre(u.idUtilisateur(), p.idProjet());
     }
 
     private LivrableVue vue(Livrable l) {

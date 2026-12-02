@@ -1,6 +1,7 @@
 /* =====================================================================
    ProjectFlow — espace connecté (Étudiant 3 : IHM, recherche, filtres)
    Pages : #accueil (tableau de bord), #taches, #livrables, #projets
+   Le rôle dépend du projet ouvert : chef du projet qu'on a créé, membre de celui qu'on a rejoint.
    Toutes les données viennent de l'API Spring Boot (/api/...) reliée à MySQL.
    ===================================================================== */
 (function () {
@@ -30,7 +31,9 @@
         crayon: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
         membres: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/></svg>',
         poubelle: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
-        liste: '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></svg>'
+        liste: '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></svg>',
+        dossierPlus: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/></svg>',
+        personnePlus: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 8v6M14 11h6"/></svg>'
     };
 
     /** Petit bouton carré avec une icône (le texte apparaît au survol et pour les lecteurs d'écran). */
@@ -94,23 +97,128 @@
     var etat = {
         moi: null,
         taches: [], jalons: [], projets: [], livrables: [], membres: [],
-        projetSel: null,
+        projet: null, // projet ouvert
         tri: {}
     };
 
     function estChef() { return etat.moi && etat.moi.role === "CHEF_PROJET"; }
 
+    /** Qui suis-je dans le projet ouvert ? (le rôle change quand on change de projet) */
+    function chargerMoi() {
+        return api("GET", "/api/auth/moi").then(function (moi) {
+            etat.moi = moi;
+            document.body.classList.toggle("est-chef", estChef());
+            document.body.classList.toggle("est-membre", moi.role === "MEMBRE");
+            $("#moi-avatar").textContent = initiales(moi);
+            $("#moi-nom").textContent = nomComplet(moi);
+            $("#moi-role").textContent = estChef() ? "Chef de projet" : moi.role === "MEMBRE" ? "Membre" : "Aucun projet ouvert";
+        });
+    }
+
     function chargerTout() {
-        var appels = [
-            api("GET", "/api/taches"), api("GET", "/api/jalons"),
-            api("GET", "/api/projets"), api("GET", "/api/livrables"),
-            estChef() ? api("GET", "/api/utilisateurs/membres") : Promise.resolve([])
-        ];
-        return Promise.all(appels).then(function (r) {
-            etat.taches = r[0]; etat.jalons = r[1]; etat.projets = r[2]; etat.livrables = r[3]; etat.membres = r[4];
-            remplirFiltres();
-            afficherVue();
+        return Promise.all([chargerMoi(), api("GET", "/api/projets")]).then(function (r) {
+            etat.projets = r[1];
+            etat.projet = etat.projets.filter(function (p) { return p.ouvert; })[0] || null;
+            rendreSelecteur();
+            document.body.classList.toggle("sans-projet", !etat.projet);
+            if (!etat.projet) {
+                etat.taches = []; etat.jalons = []; etat.livrables = []; etat.membres = [];
+                afficherVue();
+                return;
+            }
+            return Promise.all([
+                api("GET", "/api/taches"), api("GET", "/api/jalons"),
+                api("GET", "/api/livrables"), api("GET", "/api/utilisateurs/membres")
+            ]).then(function (d) {
+                etat.taches = d[0]; etat.jalons = d[1]; etat.livrables = d[2]; etat.membres = d[3];
+                remplirFiltres();
+                afficherVue();
+            });
         }).catch(function (e) { toast(e.message, true); });
+    }
+
+    // =================================================================
+    //  2 bis. Projets : sélecteur, création (chef) et adhésion par code (membre)
+    // =================================================================
+
+    var ROLE = { CHEF_PROJET: "Chef de projet", MEMBRE: "Membre" };
+
+    function rendreSelecteur() {
+        var p = etat.projet;
+        $("#pa-titre").textContent = p ? p.titre : "Aucun projet";
+        $("#pa-role").textContent = p ? ROLE[p.role] : "Créez ou rejoignez un projet";
+        $("#menu-projets").innerHTML = etat.projets.map(function (x) {
+            return '<button type="button" data-ouvrir="' + x.idProjet + '"' + (x.ouvert ? ' class="actif"' : "") + ">"
+                + '<span class="titre">' + esc(x.titre) + "</span>"
+                + badge(x.role === "CHEF_PROJET" ? "Chef" : "Membre", x.role === "CHEF_PROJET" ? "ok" : "info") + "</button>";
+        }).join("") + (etat.projets.length ? '<div class="sep"></div>' : "")
+            + '<button type="button" class="ajouter" data-ouvrir="nouveau">+ Créer ou rejoindre un projet</button>';
+    }
+
+    function basculerMenuProjets(ouvrir) {
+        var m = $("#menu-projets");
+        m.hidden = ouvrir === undefined ? !m.hidden : !ouvrir;
+        $("#btn-projet").setAttribute("aria-expanded", String(!m.hidden));
+    }
+
+    function ouvrirProjet(id) {
+        basculerMenuProjets(false);
+        api("PUT", "/api/projets/" + id + "/ouvrir").then(function () {
+            etat.tri = {};
+            reinitFiltres();
+            return chargerTout();
+        }).then(function () {
+            toast("Projet « " + etat.projet.titre + " » ouvert : vous êtes " + ROLE[etat.projet.role].toLowerCase() + ".");
+        }).catch(function (e) { toast(e.message, true); });
+    }
+
+    /** Le bouton « + » : deux choix, chef de projet (créer) ou membre (rejoindre avec un code). */
+    function choisirRole() {
+        basculerMenuProjets(false);
+        ouvrirModal("Créer ou rejoindre un projet",
+            '<p class="doux" style="margin-bottom:.8rem">Dans ce projet, vous serez :</p><div class="choix-role">'
+            + '<button class="carte choix" type="button" data-choix="creer"><span class="choix-ico chef">' + ICONES.dossierPlus + "</span>"
+            + '<strong>Chef de projet</strong><span class="doux petit">Je crée le projet et j’invite mon équipe avec un code.</span></button>'
+            + '<button class="carte choix" type="button" data-choix="rejoindre"><span class="choix-ico membre">' + ICONES.personnePlus + "</span>"
+            + '<strong>Membre</strong><span class="doux petit">J’ai reçu un code de mon chef de projet.</span></button></div>',
+            null);
+        $("#modal-ok").hidden = true;
+    }
+
+    function creerProjet() {
+        ouvrirModal("Nouveau projet · vous serez chef de projet", formulaireProjet(), function (fd) {
+            return api("POST", "/api/projets", lireProjet(fd)).then(function (rep) {
+                reinitFiltres();
+                return chargerTout().then(function () { montrerCode(rep.codeInvitation); return "garder"; });
+            });
+        }, "Créer le projet");
+    }
+
+    function montrerCode(code) {
+        ouvrirModal("Projet créé !",
+            '<div class="code-grand"><span class="doux">Code d’invitation</span><b id="code-cree">' + esc(code) + "</b>"
+            + '<button class="btn-mini" type="button" data-copier="' + esc(code) + '">Copier le code</button></div>'
+            + '<p class="doux">Envoyez ce code aux membres de votre équipe. Ils choisissent « Membre » puis saisissent le code pour rejoindre le projet. Vous le retrouvez à tout moment dans « Projet & Jalons ».</p>',
+            function () { return Promise.resolve(); }, "Terminé");
+        $("#modal-annuler").hidden = true;
+    }
+
+    function rejoindreProjet() {
+        ouvrirModal("Rejoindre un projet · vous serez membre",
+            champ("Code d'invitation", '<input name="code" class="code" placeholder="PF-XXXXXX" autocomplete="off">',
+                "Le code vous a été envoyé par le chef de projet."),
+            function (fd) {
+                return api("POST", "/api/projets/rejoindre", { code: fd.get("code") }).then(function (rep) {
+                    toast(rep.message);
+                    reinitFiltres();
+                    return chargerTout();
+                });
+            }, "Rejoindre");
+    }
+
+    function copier(texte) {
+        var fini = function () { toast("Code " + texte + " copié."); };
+        if (navigator.clipboard) navigator.clipboard.writeText(texte).then(fini, fini); else fini();
     }
 
     /** Après une action (ajout, suppression...) : message + rechargement des données. */
@@ -125,7 +233,7 @@
     //  3. Navigation entre les pages (#accueil, #taches, ...)
     // =================================================================
 
-    var VUES = { accueil: "Tableau de bord", taches: "Tâches", livrables: "Livrables", projets: "Projets & Jalons" };
+    var VUES = { accueil: "Tableau de bord", taches: "Tâches", livrables: "Livrables", projets: "Projet & Jalons" };
 
     function vueCourante() {
         var v = window.location.hash.replace("#", "");
@@ -134,6 +242,14 @@
 
     function afficherVue() {
         var v = vueCourante();
+        $("#vue-bienvenue").hidden = !!etat.projet;
+        if (!etat.projet) {
+            Object.keys(VUES).forEach(function (k) { $("#vue-" + k).hidden = true; });
+            $("#titre-vue").textContent = "Bienvenue";
+            $("#bienvenue-titre").textContent = "Bienvenue, " + (etat.moi ? etat.moi.prenom : "");
+            document.title = "ProjectFlow | Bienvenue";
+            return;
+        }
         Object.keys(VUES).forEach(function (k) { $("#vue-" + k).hidden = (k !== v); });
         $$(".nav a").forEach(function (a) { a.classList.toggle("actif", a.dataset.vue === v); });
         $("#titre-vue").textContent = VUES[v];
@@ -202,7 +318,9 @@
         $("#modal-erreur").textContent = "";
         $("#modal-ok").textContent = libelleOk || "Enregistrer";
         actionModal = quandValide;
-        $("#modal").showModal();
+        $("#modal-ok").hidden = false;
+        $("#modal-annuler").hidden = false;
+        if (!$("#modal").open) $("#modal").showModal();
         var premier = $("#modal-corps input, #modal-corps textarea, #modal-corps select");
         if (premier) premier.focus();
     }
@@ -491,27 +609,23 @@
     //  9. Projets & jalons
     // =================================================================
 
-    function projetSelectionne() {
-        var p = etat.projets.filter(function (x) { return x.idProjet === etat.projetSel; })[0];
-        if (!p && etat.projets.length) { p = etat.projets[0]; etat.projetSel = p.idProjet; }
-        return p;
-    }
+    function projetSelectionne() { return etat.projet; }
 
     function rendreProjets() {
-        var p = projetSelectionne();
-        $("#nb-projets").textContent = etat.projets.length + " projet(s)";
-        $("#liste-projets").innerHTML = etat.projets.length ? etat.projets.map(function (x) {
-            return '<button type="button" class="item-projet' + (p && x.idProjet === p.idProjet ? " actif" : "") + '" data-projet="' + x.idProjet + '">'
-                + "<strong>" + esc(x.titre) + '</strong><span class="doux petit">' + dateFr(x.dateDebut) + " → " + dateFr(x.dateFin) + "</span>"
-                + '<span class="piste"><span class="rempli" style="width:' + x.avancement + '%"></span></span></button>';
-        }).join("") : '<p class="vide">' + (estChef() ? "Aucun projet. Créez-en un." : "Vous n'êtes affecté à aucun projet.") + "</p>";
+        var p = etat.projet;
+        $("#code-projet").textContent = p.codeInvitation || "";
+        $("#nb-membres").textContent = (p.nbMembres + 1) + " personne(s)";
+        var ligne = function (nom, ini, role) {
+            return '<div class="ligne-membre"><span class="avatar mini" style="margin:0">' + esc(ini) + "</span><span><strong>" + esc(nom)
+                + '</strong><br><span class="doux">' + role + "</span></span></div>";
+        };
+        var iniChef = p.nomChef.split(" ").map(function (m) { return m.charAt(0); }).join("").slice(0, 2).toUpperCase();
+        $("#liste-membres").innerHTML = ligne(p.nomChef, iniChef, "Chef de projet")
+            + (etat.membres.length ? etat.membres.map(function (m) { return ligne(nomComplet(m), initiales(m), "Membre"); }).join("")
+                : '<p class="vide">' + (estChef() ? "Aucun membre pour l'instant : envoyez-leur le code ci-dessus." : "Aucun autre membre.") + "</p>");
 
-        if (!p) {
-            $("#detail-projet").innerHTML = '<p class="vide">Aucun projet sélectionné.</p>';
-            $("#table-jalons").innerHTML = "";
-            return;
-        }
-        $("#detail-projet").innerHTML = '<div class="entete-projet"><div><h2>' + esc(p.titre) + '</h2><p class="doux">' + esc(p.description || "Pas de description.")
+        $("#detail-projet").innerHTML = '<div class="entete-projet"><div><h2>' + esc(p.titre) + " " + badge(ROLE[p.role], p.role === "CHEF_PROJET" ? "ok" : "info")
+            + '</h2><p class="doux">' + esc(p.description || "Pas de description.")
             + '</p><p class="doux petit">Du ' + dateFr(p.dateDebut) + " au " + dateFr(p.dateFin) + " · Chef : " + esc(p.nomChef) + " · " + p.nbJalons + " jalon(s)</p></div>"
             + '<div class="avancement-projet"><span class="doux petit">Avancement du projet</span><b>' + p.avancement + ' %</b>'
             + '<span class="piste"><span class="rempli" style="width:' + p.avancement + '%"></span></span></div></div>';
@@ -595,6 +709,12 @@
 
     function lireTheme() { try { return localStorage.getItem("pf-theme"); } catch (e) { return null; } }
     function ecrireTheme(t) { try { localStorage.setItem("pf-theme", t); } catch (e) { /* stockage indisponible */ } }
+    function reinitFiltres() {
+        ["#f-t-texte", "#f-t-statut", "#f-t-priorite", "#f-t-jalon", "#f-t-membre", "#f-l-texte", "#f-l-statut", "#f-l-jalon", "#f-l-deposant"]
+            .forEach(function (s) { $(s).value = ""; });
+        $("#f-t-retard").checked = false;
+    }
+
     function appliquerTheme(t) {
         var sombre = t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.setAttribute("data-theme", sombre ? "dark" : "light");
@@ -629,6 +749,23 @@
             $("#f-t-jalon").value = ""; $("#f-t-membre").value = ""; $("#f-t-retard").checked = false;
             rendreTaches();
         });
+
+        // Projets : sélecteur, bouton « + », choix chef / membre, copie du code
+        $("#btn-projet").addEventListener("click", function () { basculerMenuProjets(); });
+        $("#btn-plus").addEventListener("click", choisirRole);
+        $("#menu-projets").addEventListener("click", function (e) {
+            var b = e.target.closest("[data-ouvrir]");
+            if (!b) return;
+            if (b.dataset.ouvrir === "nouveau") choisirRole(); else ouvrirProjet(b.dataset.ouvrir);
+        });
+        document.addEventListener("click", function (e) {
+            if (!e.target.closest(".projet-actif")) basculerMenuProjets(false);
+            var c = e.target.closest("[data-choix], [data-copier]");
+            if (!c) return;
+            if (c.dataset.copier) { copier(c.dataset.copier); return; }
+            if (c.dataset.choix === "creer") creerProjet(); else rejoindreProjet();
+        });
+        $("#btn-copier-code").addEventListener("click", function () { copier(etat.projet.codeInvitation); });
         $("#f-l-reset").addEventListener("click", function () {
             $("#f-l-texte").value = ""; $("#f-l-statut").value = ""; $("#f-l-jalon").value = ""; $("#f-l-deposant").value = "";
             rendreLivrables();
@@ -640,15 +777,6 @@
             ouvrirModal("Nouvelle tâche", formulaireTache(), function (fd) { return apres(api("POST", "/api/taches", lireTache(fd))); });
         });
         $("#btn-deposer").addEventListener("click", ouvrirDepot);
-        $("#btn-nouveau-projet").addEventListener("click", function () {
-            ouvrirModal("Nouveau projet", formulaireProjet(), function (fd) {
-                return api("POST", "/api/projets", lireProjet(fd)).then(function (rep) {
-                    etat.projetSel = rep.idProjet;
-                    toast(rep.message);
-                    return chargerTout();
-                });
-            });
-        });
         $("#btn-modifier-projet").addEventListener("click", function () {
             var p = projetSelectionne();
             if (!p) return;
@@ -669,10 +797,9 @@
 
         // Clics dans le contenu : cartes du tableau de bord, boutons des lignes, liste des projets
         $("#contenu").addEventListener("click", function (e) {
-            var cible = e.target.closest("[data-aller], [data-action], [data-projet]");
+            var cible = e.target.closest("[data-aller], [data-action]");
             if (!cible) return;
             if (cible.dataset.aller) { window.location.hash = "#" + cible.dataset.aller; return; }
-            if (cible.dataset.projet) { etat.projetSel = Number(cible.dataset.projet); rendreProjets(); return; }
             var a = cible.dataset.action, id = cible.dataset.id;
             var f = actionsTaches[a] || actionsLivrables[a] || actionsProjets[a];
             if (f) f(id);
@@ -695,7 +822,7 @@
             $("#modal-erreur").textContent = "";
             Promise.resolve()
                 .then(function () { return actionModal(new FormData($("#modal-form"))); })
-                .then(function () { $("#modal").close(); })
+                .then(function (r) { if (r !== "garder") $("#modal").close(); })
                 .catch(function (err) { $("#modal-erreur").textContent = err.message; }) // message de la règle métier
                 .finally(function () { bouton.disabled = false; });
         });
@@ -709,12 +836,7 @@
     var d = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     $("#date-jour").textContent = d.charAt(0).toUpperCase() + d.slice(1);
 
-    api("GET", "/api/auth/moi").then(function (moi) {
-        etat.moi = moi;
-        document.body.classList.add(estChef() ? "est-chef" : "est-membre");
-        $("#moi-avatar").textContent = initiales(moi);
-        $("#moi-nom").textContent = nomComplet(moi);
-        $("#moi-role").textContent = estChef() ? "Chef de projet" : "Membre";
+    chargerMoi().then(function () {
         brancher();
         return chargerTout();
     }).catch(function () { /* redirigé vers la connexion */ });

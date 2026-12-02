@@ -4,13 +4,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpSession;
-import projectflow.model.Role;
+import projectflow.model.Projet;
 import projectflow.model.Utilisateur;
+import projectflow.repository.ProjetRepository;
 import projectflow.repository.UtilisateurRepository;
 import projectflow.web.Acces;
 import projectflow.web.Erreurs;
 
-/** Connexion / déconnexion. L'utilisateur connecté est gardé dans la session HTTP. */
+/**
+ * Connexion / inscription / déconnexion. L'utilisateur connecté est gardé dans la session HTTP.
+ * Un compte n'a pas de rôle fixe : il devient chef d'un projet en le créant, membre en le rejoignant.
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -18,10 +22,12 @@ public class AuthController {
     public record Identifiants(String email, String motDePasse) { }
 
     private final UtilisateurRepository utilisateurs;
+    private final ProjetRepository projets;
     private final Acces acces;
 
-    public AuthController(UtilisateurRepository utilisateurs, Acces acces) {
+    public AuthController(UtilisateurRepository utilisateurs, ProjetRepository projets, Acces acces) {
         this.utilisateurs = utilisateurs;
+        this.projets = projets;
         this.acces = acces;
     }
 
@@ -33,13 +39,14 @@ public class AuthController {
         Utilisateur u = utilisateurs.authentifier(id.email().trim(), id.motDePasse())
                 .orElseThrow(() -> new Erreurs.NonConnecte("E-mail ou mot de passe incorrect."));
         session.setAttribute(Acces.CLE_SESSION, u);
-        return u;
+        session.removeAttribute(Acces.CLE_PROJET);
+        // ouvre directement son premier projet, s'il en a un
+        projets.trouverPourUtilisateur(u.idUtilisateur()).stream().findFirst()
+                .map(Projet::idProjet).ifPresent(idProjet -> session.setAttribute(Acces.CLE_PROJET, idProjet));
+        return acces.connecte(session);
     }
 
-    /**
-     * Inscription d'un nouveau compte. Le compte créé est toujours un MEMBRE :
-     * un chef de projet a tous les droits, il ne peut donc pas s'inscrire librement.
-     */
+    /** Inscription d'un nouveau compte (sans projet : il en crée un ou en rejoint un ensuite). */
     @PostMapping("/inscription")
     public Utilisateur inscription(@RequestBody NouveauCompte c, HttpSession session) {
         String nom = c.nom() == null ? "" : c.nom().trim();
@@ -55,10 +62,11 @@ public class AuthController {
         if (mdp.length() < 6) throw new IllegalArgumentException("Le mot de passe doit contenir au moins 6 caractères.");
         if (utilisateurs.emailExiste(email)) throw new IllegalArgumentException("Cette adresse e-mail est déjà utilisée.");
 
-        utilisateurs.creer(nom, prenom, email, mdp, Role.MEMBRE);
+        utilisateurs.creer(nom, prenom, email, mdp);
         Utilisateur u = utilisateurs.authentifier(email, mdp)
                 .orElseThrow(() -> new IllegalStateException("Compte créé mais connexion impossible."));
         session.setAttribute(Acces.CLE_SESSION, u);
+        session.removeAttribute(Acces.CLE_PROJET);
         return u;
     }
 

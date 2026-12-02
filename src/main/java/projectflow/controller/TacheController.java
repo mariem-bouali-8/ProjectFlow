@@ -20,7 +20,7 @@ import projectflow.web.Erreurs;
 
 /**
  * API des tâches.
- *  GET    /api/taches                 tâches visibles (chef : ses projets ; membre : ses tâches)
+ *  GET    /api/taches                 tâches du projet ouvert (chef : toutes ; membre : les siennes)
  *  POST   /api/taches                 créer (chef)              -> R1 vérifiée par TacheService
  *  PUT    /api/taches/{id}            modifier (chef)           -> R1
  *  DELETE /api/taches/{id}            supprimer (chef)
@@ -74,10 +74,11 @@ public class TacheController {
 
     @GetMapping
     public List<TacheVue> afficherTaches(HttpSession session) {
+        Projet p = acces.projetOuvert(session);
         Utilisateur u = acces.connecte(session);
         List<Tache> liste = u.estChef()
-                ? tacheRepository.trouverParChef(u.idUtilisateur())
-                : tacheRepository.trouverParMembre(u.idUtilisateur());
+                ? tacheRepository.trouverParProjet(p.idProjet())
+                : tacheRepository.trouverParMembre(u.idUtilisateur(), p.idProjet());
 
         Map<Integer, List<Utilisateur>> membres = utilisateurRepository.membresParTache();
         Map<Integer, String> titresJalons = new HashMap<>();
@@ -121,6 +122,7 @@ public class TacheController {
 
     @PatchMapping("/{id}/statut")
     public Map<String, Object> changerStatut(@PathVariable int id, @RequestBody StatutForm f, HttpSession session) {
+        acces.projetOuvert(session);
         Utilisateur u = acces.connecte(session);
         if (f.statut() == null || !STATUTS.contains(f.statut())) throw new IllegalArgumentException("Statut invalide.");
 
@@ -143,10 +145,11 @@ public class TacheController {
     public Map<String, Object> affecterMembres(@PathVariable int id, @RequestBody MembresForm f, HttpSession session) {
         Utilisateur chef = acces.chef(session);
         acces.tacheDuChef(chef, id);
+        Projet projet = acces.projetOuvert(session);
         List<Integer> ids = f.membres() == null ? List.of() : f.membres().stream().distinct().toList();
         Set<Integer> membresValides = new HashSet<>();
-        for (Utilisateur m : utilisateurRepository.trouverParRole(Role.MEMBRE)) membresValides.add(m.idUtilisateur());
-        if (!membresValides.containsAll(ids)) throw new IllegalArgumentException("Seuls des membres peuvent être affectés.");
+        for (Utilisateur m : utilisateurRepository.membresDuProjet(projet.idProjet())) membresValides.add(m.idUtilisateur());
+        if (!membresValides.containsAll(ids)) throw new IllegalArgumentException("Seuls les membres de ce projet peuvent être affectés.");
         tacheRepository.remplacerMembres(id, ids);
         return Map.of("message", "Membres affectés mis à jour.");
     }

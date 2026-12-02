@@ -22,7 +22,7 @@ import projectflow.web.Avancements;
 
 /**
  * API des jalons.
- *  GET    /api/jalons         jalons visibles + avancement (R2)
+ *  GET    /api/jalons         jalons du projet ouvert + avancement (R2)
  *  POST   /api/jalons         créer (chef)    -> échéance <= fin du projet (R1)
  *  PUT    /api/jalons/{id}    modifier (chef) -> tâches <= jalon <= fin du projet (R1)
  *  DELETE /api/jalons/{id}    supprimer (chef, seulement s'il est vide)
@@ -58,17 +58,12 @@ public class JalonController {
 
     @GetMapping
     public List<JalonVue> lister(HttpSession session) {
-        Utilisateur u = acces.connecte(session);
-        List<Projet> liste = u.estChef()
-                ? projets.trouverParChef(u.idUtilisateur())
-                : projets.trouverParMembre(u.idUtilisateur());
+        Projet p = acces.projetOuvert(session);
         List<JalonVue> vues = new ArrayList<>();
-        for (Projet p : liste) {
-            for (Jalon j : jalons.trouverParProjet(p.idProjet())) {
-                vues.add(new JalonVue(j.idJalon(), j.titre(), j.description(), j.dateEcheance(), p.idProjet(),
-                        p.titre(), taches.nombre(j.idJalon()), taches.nombreTerminees(j.idJalon()),
-                        avancements.jalon(j.idJalon())));
-            }
+        for (Jalon j : jalons.trouverParProjet(p.idProjet())) {
+            vues.add(new JalonVue(j.idJalon(), j.titre(), j.description(), j.dateEcheance(), p.idProjet(),
+                    p.titre(), taches.nombre(j.idJalon()), taches.nombreTerminees(j.idJalon()),
+                    avancements.jalon(j.idJalon())));
         }
         return vues;
     }
@@ -76,8 +71,9 @@ public class JalonController {
     @PostMapping
     public Map<String, Object> creer(@RequestBody JalonForm f, HttpSession session) {
         Utilisateur chef = acces.chef(session);
-        if (f.idProjet() == null) throw new IllegalArgumentException("Choisissez un projet.");
-        Projet p = acces.projetDuChef(chef, f.idProjet());
+        // par défaut : le projet ouvert
+        int idProjet = f.idProjet() != null ? f.idProjet() : acces.projetOuvert(session).idProjet();
+        Projet p = acces.projetDuChef(chef, idProjet);
         Jalon j = valider(f, p);
         int id = jalons.creer(j);
         return Map.of("idJalon", id, "message", "Jalon « " + j.titre() + " » créé.");

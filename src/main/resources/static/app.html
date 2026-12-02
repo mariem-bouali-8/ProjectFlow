@@ -16,12 +16,26 @@
     <!-- ===================== Menu latéral ===================== -->
     <aside class="sidebar" id="sidebar">
         <a class="logo" href="#accueil">Project<span>Flow</span></a>
+
+        <!-- Projet ouvert : on peut avoir plusieurs projets, chef dans l'un et membre dans l'autre -->
+        <p class="nav-titre">Projet</p>
+        <div class="projet-actif">
+            <button class="selecteur-projet" id="btn-projet" type="button" aria-haspopup="true" aria-expanded="false">
+                <span class="sp-texte"><strong id="pa-titre">Aucun projet</strong><small id="pa-role"></small></span>
+                <svg viewBox="0 0 24 24" class="sp-fleche"><path d="M7 10l5 5 5-5"/></svg>
+            </button>
+            <button class="btn-plus" id="btn-plus" type="button" title="Créer ou rejoindre un projet" aria-label="Créer ou rejoindre un projet">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <div class="menu-projets" id="menu-projets" hidden></div>
+        </div>
+
         <p class="nav-titre">Navigation</p>
         <nav class="nav" aria-label="Navigation principale">
             <a href="#accueil" data-vue="accueil"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Tableau de bord</a>
             <a href="#taches" data-vue="taches"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></svg>Tâches</a>
             <a href="#livrables" data-vue="livrables"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg>Livrables</a>
-            <a href="#projets" data-vue="projets"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projets &amp; Jalons</a>
+            <a href="#projets" data-vue="projets"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projet &amp; Jalons</a>
         </nav>
         <div class="sidebar-pied">
             <div class="moi">
@@ -49,6 +63,26 @@
         </header>
 
         <main id="contenu">
+
+            <!-- ---------- Premier pas : aucun projet ---------- -->
+            <section class="vue" id="vue-bienvenue" hidden>
+                <div class="bienvenue">
+                    <h2 id="bienvenue-titre">Bienvenue</h2>
+                    <p class="doux">Vous ne faites encore partie d'aucun projet. Choisissez comment commencer :</p>
+                    <div class="choix-role">
+                        <button class="carte choix" type="button" data-choix="creer">
+                            <span class="choix-ico chef"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/></svg></span>
+                            <strong>Chef de projet</strong>
+                            <span class="doux">Créez un projet. Vous recevrez un code à envoyer aux membres de votre équipe.</span>
+                        </button>
+                        <button class="carte choix" type="button" data-choix="rejoindre">
+                            <span class="choix-ico membre"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 8v6M14 11h6"/></svg></span>
+                            <strong>Membre</strong>
+                            <span class="doux">Rejoignez un projet existant avec le code reçu de votre chef de projet.</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
 
             <!-- ---------- Tableau de bord ---------- -->
             <section class="vue" id="vue-accueil" hidden>
@@ -112,12 +146,17 @@
             <section class="vue" id="vue-projets" hidden>
                 <div class="projets">
                     <article class="carte liste-projets">
-                        <div class="entete-carte">
-                            <h3>Projets</h3><span class="doux petit" id="nb-projets"></span>
+                        <div class="code-invitation chef-seul">
+                            <span class="doux petit">Code d'invitation</span>
+                            <div class="code-ligne"><b id="code-projet"></b>
+                                <button class="btn-mini" type="button" id="btn-copier-code">Copier</button></div>
+                            <span class="doux petit">Envoyez ce code aux membres : ils le saisissent dans « Rejoindre un projet ».</span>
                         </div>
-                        <div id="liste-projets"></div>
+                        <div class="entete-carte">
+                            <h3>Équipe</h3><span class="doux petit" id="nb-membres"></span>
+                        </div>
+                        <div id="liste-membres"></div>
                         <div class="actions-projet chef-seul">
-                            <button class="btn plein" type="button" id="btn-nouveau-projet">+ Nouveau projet</button>
                             <div class="deux">
                                 <button class="btn-contour" type="button" id="btn-modifier-projet">Modifier</button>
                                 <button class="btn-contour danger" type="button" id="btn-supprimer-projet">Supprimer</button>

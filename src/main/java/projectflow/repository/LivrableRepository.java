@@ -43,18 +43,19 @@ public class LivrableRepository {
         return jdbc.query(SELECT + " WHERE l.id_jalon = ? ORDER BY l.date_depot DESC", LivrableRepository::lire, idJalon);
     }
 
-    /** Livrables de tous les projets dont l'utilisateur est le chef. */
-    public List<Livrable> trouverParChef(int idChef) {
-        return jdbc.query(SELECT + " JOIN jalon j ON j.id_jalon = l.id_jalon JOIN projet p ON p.id_projet = j.id_projet"
-                + " WHERE p.id_utilisateur = ? ORDER BY l.date_depot DESC", LivrableRepository::lire, idChef);
+    /** Tous les livrables d'un projet (vue du chef de ce projet). */
+    public List<Livrable> trouverParProjet(int idProjet) {
+        return jdbc.query(SELECT + " JOIN jalon j ON j.id_jalon = l.id_jalon"
+                + " WHERE j.id_projet = ? ORDER BY l.date_depot DESC", LivrableRepository::lire, idProjet);
     }
 
-    /** Livrables visibles par un membre : ceux qu'il a déposés + ceux des jalons où il a une tâche. */
-    public List<Livrable> trouverPourMembre(int idUtilisateur) {
-        return jdbc.query(SELECT + " WHERE l.id_utilisateur = ? OR l.id_jalon IN ("
+    /** Livrables d'un projet visibles par un membre : ceux qu'il a déposés + ceux des jalons où il a une tâche. */
+    public List<Livrable> trouverPourMembre(int idUtilisateur, int idProjet) {
+        return jdbc.query(SELECT + " JOIN jalon j ON j.id_jalon = l.id_jalon WHERE j.id_projet = ?"
+                        + " AND (l.id_utilisateur = ? OR l.id_jalon IN ("
                         + " SELECT t.id_jalon FROM tache t JOIN affecter a ON a.id_tache = t.id_tache"
-                        + " WHERE a.id_utilisateur = ?) ORDER BY l.date_depot DESC",
-                LivrableRepository::lire, idUtilisateur, idUtilisateur);
+                        + " WHERE a.id_utilisateur = ?)) ORDER BY l.date_depot DESC",
+                LivrableRepository::lire, idProjet, idUtilisateur, idUtilisateur);
     }
 
     public int creer(String nom, String chemin, int idJalon, int idUtilisateur) {
